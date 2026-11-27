@@ -110,6 +110,7 @@ Restate journals. Move on only when the learner is ready.
 | Independent, separately retried agents                         | one Restate service per agent, called with `restate.client`                               |
 | A long run outgrows the model's context                        | `toolResults` (on by default), `compaction`, `contextWindow`                              |
 | Tools that depend on the request, such as a UI's own tools     | `run(input, {tools})`                                                                     |
+| Show the model's text while it is generated                    | `aiModel({onChunk})`; chunks are not journaled, see `references/models-and-testing.md`    |
 | Many task-specific instructions, loaded only when needed       | `agent({skills})` with a `SkillSource`, or `skills([...])` for skills in code             |
 | Decide what a failure does: model retries, run stops, or Restate retries | `TerminalError` / `ToolError`, `AgentTerminalError`, a plain error; see `references/error-handling.md` |
 
@@ -121,12 +122,14 @@ Restate journals. Move on only when the learner is ready.
       `maxSteps` or `maxToolCalls`), and `interrupted`. Do not read `output` as the answer
       unless the status is `completed`.
 - [ ] Give each run a distinct `name` when one handler runs the same agent
-      more than once (loops, races), so journal entries and approval signals
-      stay apart.
+      more than once (loops, races). The name scopes the run's approval
+      signals and idempotency keys. It does not separate journal entries,
+      which Restate matches by position.
 - [ ] Tool side effects run in `asyncTool.execute` or `restate.run`. Code in a
       `tool` generator outside those is replayed.
-- [ ] Give external writes an idempotency key (`context.callId` is stable
-      across retries).
+- [ ] Give external writes an idempotency key built from the tool context's
+      `invocationId`, `name`, and `callId`. Do not use `callId` alone: the
+      model supplies it, and it is not unique across runs or invocations.
 - [ ] Throw `TerminalError` for failures the model should handle, or
       `ToolError` to also give the model an error code. From a tool or a hook,
       the model receives the error and the run continues. Throw
@@ -136,5 +139,11 @@ Restate journals. Move on only when the learner is ready.
       never from model-supplied tool arguments.
 - [ ] Approval requests and active-turn IDs stored in state are cleared in a
       `finally`.
+- [ ] An agent with a `LazyStateConversation` preloads only small keys on its
+      object: `conversation/meta`, `conversation/summary`, and the app's own
+      small keys, such as
+      `options.state: {preload: ["conversation/meta", "conversation/summary", "active"]}`.
+      Otherwise Restate sends the full history with every invocation of the
+      object. See `references/conversations-and-controls.md`.
 - [ ] Tests use a fixture model (`journaledModel`) against
       `RestateContainer().alwaysReplay().disableRetries()`. No paid model calls.

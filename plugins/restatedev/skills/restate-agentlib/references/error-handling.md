@@ -47,13 +47,14 @@ import {AgentTerminalError, asyncTool, ToolError} from "@restatedev/agentlib";
 refund: asyncTool({
   description: "Refund an order.",
   input: z.object({orderId: z.string()}),
-  async execute({orderId}, {context, callId}) {
+  async execute({orderId}, {context, invocationId, name, callId}) {
     const order = await orders.get(orderId); // a network error: retried
     if (!order) throw new ToolError(`No order ${orderId}`, "not_found"); // the model gets the code
     if (order.refunded) throw new TerminalError("The order was already refunded"); // the model decides
     if (order.customerId !== context.customerId)
       throw new AgentTerminalError("The order belongs to another customer"); // the run fails
-    return await payments.refund(orderId, {idempotencyKey: callId});
+    const idempotencyKey = `${invocationId}:${name}:${callId}`; // the same on every retry
+    return await payments.refund(orderId, {idempotencyKey});
   },
 }),
 ```
@@ -153,7 +154,8 @@ call.
 | `agent_stopped`       | A sub-agent or fork stopped before finishing; the message carries its summary.                |
 | `denied`              | `beforeRun`, `beforeStep` or `afterRun` rejected the input, a step, or an answer.             |
 | `invalid_response`    | The model's response was empty, announced tool calls without any, or had an invalid batch.    |
-| `incomplete_response` | The model's response was cut off at `maxOutputTokens` or stopped by a content filter.         |
+| `incomplete_response` | A content filter stopped the model's response, or it ended for another reason before it was complete. |
+| `cut_off`             | The call was in a reply cut off at the output token limit, so it never ran.                   |
 
 Some built-in tools add their own codes, such as `program_error` for a failed
 code-mode program, `unknown_ref` for a tool result reference that doesn't
@@ -166,7 +168,9 @@ An `AgentTerminalError` never reaches a model. Thrown from any place, it fails
 the run:
 
 - The other calls running in the same batch are interrupted.
-- Nothing is saved to the conversation, as for any run that throws.
+- The conversation keeps the failed turn: calls that didn't finish get
+  `cancelled` results, followed by a note on the failure. See
+  [What a failed run keeps](#what-a-failed-run-keeps).
 - Every agent run that encloses this one fails too: a parent that called this
   agent through `agentTool`, the run a fork was started from, and the agent
   whose tool called the handler that threw it.
@@ -234,8 +238,8 @@ history, fails the run with a `RunInputError`: no deploy can fix it.
 A response the model can fix goes back to the model. The run discards the
 response, adds a note with the reason, and starts the next step:
 
-- The reply was cut off at `maxOutputTokens` or stopped by a content filter
-  (`incomplete_response`).
+- A content filter stopped the reply, or it ended for another reason before
+  it was complete (`incomplete_response`).
 - The reply was empty, or announced tool calls without making any
   (`invalid_response`).
 - The batch had two handoffs or reused a tool-call ID. No call in it starts
@@ -245,6 +249,22 @@ response, adds a note with the reason, and starts the next step:
 The journal records a failed model call, so a replay repeats the step without
 calling the provider. The tokens the discarded response used still count in
 `result.usage`.
+
+A reply cut off at the output token limit does not go back to the model: asking
+again would most likely be cut off again. The run fails with an
+`AgentTerminalError` that tells you to raise `maxOutputTokens`, or that the
+model may be looping. Before it fails, the run records the reply in its
+history, marked `cutOff: true`, with its reasoning and its text up to
+`maxOutputChars`. Each complete tool call in the reply gets a failed result
+with code `cut_off` and never runs; a call whose arguments were cut off is
+dropped. With `maxOutputTokens` set, a reply that uses the whole limit counts
+as cut off whatever finish reason the provider reports, because some providers
+report a cut-off tool call as a complete one. The run then keeps its history
+like any failed run (see
+[What a failed run keeps](#what-a-failed-run-keeps)). `aiModel` returns the
+reply as a `cut_off` response, which the journal records, so a replay fails
+the same way without calling the provider. A custom model can return
+`{type: "cut_off", text, calls?, reasoning?, usage?}` for the same behavior.
 
 A model call that fails is retried, three attempts by default; pass `retry` to
 the model to change that. In `aiModel`, a failure that retrying can't fix, such
@@ -289,7 +309,8 @@ without running `beforeStep`. Set `finalize: false`, throw
 
 A rejected input stays in the run's history and is saved when the run
 completes. Return `{message}` from `beforeRun` to record a redacted input
-instead, or throw `AgentTerminalError` to stop before anything is recorded. See
+instead, or throw `AgentTerminalError` to stop before anything is recorded: a
+run that `beforeRun` stops saves nothing, not even a failure note. See
 `approvals-and-guardrails.md` for each hook.
 
 ## Errors across journaled steps and RPC
@@ -316,10 +337,11 @@ Cancellation is never sent to the model as something to recover from:
 
 - **The invocation is cancelled.** The Restate SDK throws a `CancelledError` at
   the run's next `yield*`, wherever the run is: in a tool, a hook, or the model
-  call. The run lets it through, without a note or a tool result, and skips its
-  fallbacks. The other running calls are interrupted, child invocations the
-  run started are cancelled, nothing is saved, and the handler fails with the
-  `CancelledError`.
+  call. The run lets it through, without an error note or a tool result, and
+  skips its fallbacks. The other running calls are interrupted, child
+  invocations the run started are cancelled, and the handler fails with the
+  `CancelledError`. The conversation keeps the turn, with a `run-cancelled`
+  note.
 - **The run is interrupted** through `interruptSignal` or `controls.interrupt`.
   This isn't an error: the run ends with status `interrupted`. Calls that
   didn't finish are recorded with `{status: "cancelled"}`. The model that
@@ -342,9 +364,11 @@ check `result.status` before you use `result.output`.
 
 Some failures have a fallback instead of an outcome:
 
-- If a summary for in-run compaction fails, the run truncates older messages.
-- If conversation compaction fails when a run starts, the run continues with
-  the history it loaded and logs a warning.
+- If a compaction summary fails, the run logs a warning and truncates older
+  messages. A truncation is never stored, so the next run summarizes again.
+- If storing a summary in the conversation fails with an error, the run logs a
+  warning and continues; the next run loads the whole history since the last
+  stored summary.
 - If the summary of a stopped run fails, or is longer than `maxOutputChars`,
   the result gets a fixed text instead, or no summary when even that text is
   too long.
@@ -357,8 +381,27 @@ An `AgentTerminalError` and cancellation skip these fallbacks and fail the run.
 
 ## What a failed run keeps
 
-A run that throws saves nothing to its conversation, so the next run starts
-from the history before the failed one. It does not return partial messages
-either. `usageOf(error)` returns the token totals up to the failure; record
-them only for terminal errors, because Restate retries other errors and the
-replay counts the same calls again.
+When a terminal error fails a run, the run closes what it started and records
+why:
+
+- Calls that didn't finish get `cancelled` results, with the message
+  `Run failed: <reason>`.
+- A note follows them. Its type is `run-cancelled` for a cancelled invocation:
+
+  ```json
+  {"source": "agent-runtime", "type": "run-failed", "message": "model unavailable"}
+  ```
+
+- A run with a `conversation` saves this history before it rethrows the
+  original error, so the next run's model reads what happened. Error notes and
+  rejected answers are never saved.
+- `messagesOf(error)` returns the same history, for a run with `messages` too.
+  Save it as the next run's `messages` to keep the failed turn.
+
+A retryable error saves no note: Restate retries the invocation, and the
+replay continues the run from what it saved. A run that `beforeRun` stops
+records nothing.
+
+`usageOf(error)` returns the token totals up to the failure; record them only
+for terminal errors, because Restate retries other errors and the replay counts
+the same calls again.

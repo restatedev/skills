@@ -1,6 +1,6 @@
 {
   "name": "restatedev",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "Build resilient backend services, AI agents, and workflows with Restate.",
   "author": {
     "name": "Restate"
