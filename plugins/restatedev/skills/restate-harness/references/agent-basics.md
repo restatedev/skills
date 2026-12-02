@@ -1,14 +1,14 @@
 # Agent basics
 
 Lessons:
-[01_hello.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/01_hello.ts),
-[04_structured_output.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/04_structured_output.ts)
+[01_hello.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/01_hello.ts),
+[04_structured_output.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/04_structured_output.ts)
 
 ## Define once, run in a handler
 
 ```ts
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent} from "@restatedev/agentlib";
+import {agent} from "@restatedev/harness";
 import {z} from "zod";
 
 const assistant = agent({
@@ -68,7 +68,7 @@ return result.output; // typed by the output schema
 `usage` holds the run's token totals: `inputTokens`, `outputTokens`,
 `totalTokens`, `cachedInputTokens`, and `cacheWriteInputTokens`. A run that
 throws carries the same totals on its error; read them with `usageOf` (from
-`@restatedev/agentlib`). Record them only for a `TerminalError`, because
+`@restatedev/harness`). Record them only for a `TerminalError`, because
 Restate retries other errors and the replay counts the same calls again:
 
 ```ts
@@ -137,7 +137,7 @@ the model sees each skill's name and description after the instructions and
 loads a skill with `load_skill` when a task needs it:
 
 ```ts
-import {agent, skills} from "@restatedev/agentlib";
+import {agent, skills} from "@restatedev/harness";
 
 const writer = agent({
   model,

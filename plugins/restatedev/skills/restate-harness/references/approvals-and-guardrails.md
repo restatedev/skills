@@ -1,9 +1,9 @@
 # Approvals and guardrails
 
 Lessons:
-[06_human_approval.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/06_human_approval.ts),
-[13_tool_guardrail.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/13_tool_guardrail.ts),
-[08_research_report.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/08_research_report.ts) (`afterRun`)
+[06_human_approval.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/06_human_approval.ts),
+[13_tool_guardrail.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/13_tool_guardrail.ts),
+[08_research_report.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/08_research_report.ts) (`afterRun`)
 
 ## Human approval before a tool runs
 
@@ -218,7 +218,7 @@ const support = agent({
 - Reject by returning, not by throwing. A thrown error means the check itself
   failed, as described below.
 - A hook never edits what it receives; it returns the replacement. What a hook
-  receives is typed read-only and is not copied: agentlib
+  receives is typed read-only and is not copied: the harness
   shares the run's messages with hooks and models, so an edit in place would
   change the history without any check.
 - From `beforeStep`, keep the messages you do not change: the SDK validates

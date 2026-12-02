@@ -1,11 +1,11 @@
 # Tools
 
 Lessons:
-[02_tools.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/02_tools.ts),
-[10_service_tool.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/10_service_tool.ts),
-[11_coding_agent.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/11_coding_agent.ts),
-[14_web_search.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/14_web_search.ts),
-[17_mcp_tools.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/17_mcp_tools.ts)
+[02_tools.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/02_tools.ts),
+[10_service_tool.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/10_service_tool.ts),
+[11_coding_agent.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/11_coding_agent.ts),
+[14_web_search.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/14_web_search.ts),
+[17_mcp_tools.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/17_mcp_tools.ts)
 
 Tools are a map on the agent (`tools: {name: tool}`) or on a single run
 (`run(input, {tools})`). The key is the name the model sees. Inputs are Zod
@@ -14,7 +14,7 @@ schemas; the SDK validates the model's arguments before `execute` runs.
 ## asyncTool: an ordinary async call
 
 ```ts
-import {asyncTool, ToolError} from "@restatedev/agentlib";
+import {asyncTool, ToolError} from "@restatedev/harness";
 
 lookupTicket: asyncTool({
   description: "Look up a ticket's status.",
@@ -53,7 +53,7 @@ and handlers a tool calls.
 RPC, `restate.run`, sleeps, signals, and state.
 
 ```ts
-import {tool} from "@restatedev/agentlib";
+import {tool} from "@restatedev/harness";
 
 reserve: tool({
   description: "Reserve stock for an order.",
@@ -72,7 +72,7 @@ Code in the generator body re-runs on replay. Put external I/O in
 ## Restate handlers as tools
 
 ```ts
-import {handlerTool, serviceTool} from "@restatedev/agentlib";
+import {handlerTool, serviceTool} from "@restatedev/harness";
 
 // One handler, with the arguments you choose:
 sendEmail: handlerTool({
@@ -94,7 +94,7 @@ error, with the code of a `ToolError`; a handler that throws
 Objects and workflows also take a `key`. Configure retries with
 `retryPolicy` on the called handler.
 
-`yield* restateTools({adminUrl, allow})` from `@restatedev/agentlib/discovery`
+`yield* restateTools({adminUrl, allow})` from `@restatedev/harness/discovery`
 runs inside a handler and builds tools from every registered handler
 annotated with the metadata key `restate.dev/agent`. Filter them with
 `allow(target, name)`; `token` supplies the admin API's bearer token. The result's `targets`
@@ -138,7 +138,7 @@ Set `TAVILY_API_KEY` on the example server. There is no library web-search adapt
 ## Remote and built-in tools
 
 ```ts
-import {mcpTools} from "@restatedev/agentlib/mcp";
+import {mcpTools} from "@restatedev/harness/mcp";
 
 // Inside a handler: the catalog is fetched once and journaled.
 const docs = yield* mcpTools({

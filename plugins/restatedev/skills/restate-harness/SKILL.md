@@ -1,18 +1,18 @@
 ---
-name: restate-agentlib
+name: restate-harness
 description: >
-  Build durable AI agents with the Restate agentlib (@restatedev/agentlib):
+  Build durable AI agents with Restate Harness (@restatedev/harness):
   an agent runs inside a Restate generator handler, and every model call, tool
   result, approval, and sub-agent step is journaled, so work survives crashes,
   deploys, and long waits. Use when the user wants to build, extend, or debug
-  an AI agent on Restate; mentions @restatedev/agentlib, agent(), asyncTool,
+  an AI agent on Restate; mentions @restatedev/harness, agent(), asyncTool,
   handoff, agentTool, forkAgentTool, serviceTool, mcpTools, needsApproval, steering, or
   interrupting an agent; or wants multi-agent workflows (routing, racing,
   orchestrator-workers, evaluator-optimizer, peer review) composed from Restate
   services. Also use when teaching someone the SDK step by step.
 ---
 
-# Restate agents
+# Restate Harness
 
 An agent is a value you define once and `run` from any Restate handler. The
 handler owns everything around the run: where history is stored, who
@@ -22,9 +22,9 @@ results replay from the journal instead of repeating.
 
 ```ts
 import * as restate from "@restatedev/restate-sdk-gen";
-import {agent} from "@restatedev/agentlib";
+import {agent} from "@restatedev/harness";
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 const assistant = agent({model: aiModel({model: openai("gpt-5.6-luna")})});
 
@@ -45,13 +45,13 @@ apply to agent handlers and tools too.
 
 ## Setup
 
-- Dependencies: `@restatedev/agentlib`, `@restatedev/restate-sdk`,
-  `@restatedev/restate-sdk-gen`, and `zod`. The agentlib lives in
-  https://github.com/restatedev/agentlib.
+- Dependencies: `@restatedev/harness`, `@restatedev/restate-sdk`,
+  `@restatedev/restate-sdk-gen`, and `zod`. The harness lives in
+  https://github.com/restatedev/harness.
 - A model adapter. All providers, including OpenAI, go through the
   [Vercel AI SDK](https://ai-sdk.dev): install the provider package (for example
   `@ai-sdk/openai`) and wrap its model with `aiModel` from
-  `@restatedev/agentlib/provider`. See `references/models-and-testing.md`, and
+  `@restatedev/harness/provider`. See `references/models-and-testing.md`, and
   `references/reasoning.md` for reasoning models.
 - Serve the handlers with `serve({services, port: 9080})` from
   `@restatedev/restate-sdk` and register them, as in the `restate-gen-sdk`
@@ -60,7 +60,7 @@ apply to agent handlers and tools too.
 ## Learning path
 
 The numbered lessons in the repository introduce one concept at a time:
-https://github.com/restatedev/agentlib/tree/main/packages/examples/src/lessons.
+https://github.com/restatedev/harness/tree/main/packages/examples/src/lessons.
 Follow the same order when teaching or when growing an agent step by step.
 
 | #   | Concept                              | API                                                          | Reference                                  |
