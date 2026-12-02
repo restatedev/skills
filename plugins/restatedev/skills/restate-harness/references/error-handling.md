@@ -1,9 +1,9 @@
 # Error handling
 
 Lessons:
-[02_tools.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/02_tools.ts),
-[08_research_report.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/08_research_report.ts) (`afterRun`),
-[11_coding_agent.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/11_coding_agent.ts)
+[02_tools.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/02_tools.ts),
+[08_research_report.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/08_research_report.ts) (`afterRun`),
+[11_coding_agent.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/11_coding_agent.ts)
 
 The type of an error decides its outcome: the model handles it, the run stops,
 or Restate retries it. The same rule applies in a tool, an `asyncTool`, a
@@ -23,12 +23,12 @@ across journaled steps and RPC calls.
 
 - Throw `TerminalError` (from `@restatedev/restate-sdk`) when the model should
   handle a failure, for example by trying another approach.
-- Throw `ToolError` (from `@restatedev/agentlib`) to also give the model an
+- Throw `ToolError` (from `@restatedev/harness`) to also give the model an
   error code, such as `not_found`. A `ToolError` is a `TerminalError`.
-- Throw `GuardrailError` (from `@restatedev/agentlib`) from a guardrail to mark
+- Throw `GuardrailError` (from `@restatedev/harness`) from a guardrail to mark
   the failure as the guardrail's rather than the tool's. It is a `ToolError`
   with code `guardrail_failed` by default.
-- Throw `AgentTerminalError` (from `@restatedev/agentlib`) when the agent must
+- Throw `AgentTerminalError` (from `@restatedev/harness`) when the agent must
   stop immediately, for example because the request it serves is no longer
   valid.
 - Let every other error propagate. Restate retries it, which is right for
@@ -41,7 +41,7 @@ cancelled, so it never reaches the model: see [Cancellation](#cancellation).
 
 ```ts
 import {TerminalError} from "@restatedev/restate-sdk";
-import {AgentTerminalError, asyncTool, ToolError} from "@restatedev/agentlib";
+import {AgentTerminalError, asyncTool, ToolError} from "@restatedev/harness";
 
 // In an agent's tools, with the customer in the run's context.
 refund: asyncTool({
@@ -177,7 +177,7 @@ the run:
 - The handler fails with the error, unless it catches it.
 
 ```ts
-import {isAgentTerminal} from "@restatedev/agentlib";
+import {isAgentTerminal} from "@restatedev/harness";
 
 // A handler that turns a refusal into an answer instead of a failed invocation.
 *handle(message: string) {

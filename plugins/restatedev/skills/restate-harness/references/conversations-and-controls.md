@@ -1,9 +1,9 @@
 # Conversations, live controls, and progress
 
 Lessons:
-[03_conversation.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/03_conversation.ts),
-[09_support_session.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/09_support_session.ts),
-[16_progress_feed.ts](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/16_progress_feed.ts)
+[03_conversation.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/03_conversation.ts),
+[09_support_session.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/09_support_session.ts),
+[16_progress_feed.ts](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/16_progress_feed.ts)
 
 ## Remember earlier requests
 
@@ -13,7 +13,7 @@ no result; `messagesOf(error)` returns its history up to the failure, with a
 note on why it failed:
 
 ```ts
-import {agent, type Message} from "@restatedev/agentlib";
+import {agent, type Message} from "@restatedev/harness";
 
 export const chatSession = restate.object({
   name: "ChatSession",
@@ -339,7 +339,7 @@ generates it, use `aiModel`'s `onChunk`; see "Stream model text with
 `run(input, {tools})` adds tools to that run only, next to the agent's own.
 They belong to the run, so they survive a handoff. Use them for tools that
 depend on the request: lesson 17 passes the tools of an MCP server, and
-[lesson 18](https://github.com/restatedev/agentlib/blob/main/packages/examples/src/lessons/18_ag_ui.ts)
+[lesson 18](https://github.com/restatedev/harness/blob/main/packages/examples/src/lessons/18_ag_ui.ts)
 turns the tools an AG-UI client sends into tools that wait on a durable
 signal until the client returns their result. The name `read_tool_result` is
 reserved while `toolResults` is on, and `search_tools` and `run_program` while

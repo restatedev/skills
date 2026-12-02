@@ -10,9 +10,9 @@ Which adapter to use:
 
 | Model                                                                            | Adapter                                                               |
 | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| OpenAI, Anthropic, Bedrock, Google, compatible servers, ... | `aiModel` from `@restatedev/agentlib/provider` with an AI SDK provider |
-| A model served by another Restate handler                                        | `modelGateway` from `@restatedev/agentlib/provider`                   |
-| A client of your own, or a test fixture                                          | `journaledModel` from `@restatedev/agentlib`                          |
+| OpenAI, Anthropic, Bedrock, Google, compatible servers, ... | `aiModel` from `@restatedev/harness/provider` with an AI SDK provider |
+| A model served by another Restate handler                                        | `modelGateway` from `@restatedev/harness/provider`                   |
+| A client of your own, or a test fixture                                          | `journaledModel` from `@restatedev/harness`                          |
 
 ### All providers: the AI SDK and `aiModel`
 
@@ -25,12 +25,12 @@ Gemini's `RetryInfo`) before Restate retries it.
 1. Install the provider package, for example `@ai-sdk/openai`, `@ai-sdk/anthropic`,
    `@ai-sdk/amazon-bedrock`, `@ai-sdk/google`, `@ai-sdk/mistral`, or
    `@openrouter/ai-sdk-provider`. The `ai` package itself ships with
-   `@restatedev/agentlib`.
+   `@restatedev/harness`.
 2. Create the provider's model object and wrap it with `aiModel`.
 
 ```ts
 import {anthropic} from "@ai-sdk/anthropic";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 export const model = aiModel({model: anthropic("claude-sonnet-5-5"), retry: {maxAttempts: 3}});
 ```
@@ -39,7 +39,7 @@ For OpenAI, install `@ai-sdk/openai` and use:
 
 ```ts
 import {openai} from "@ai-sdk/openai";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 export const model = aiModel({model: openai("gpt-5.6-luna"), retry: {maxAttempts: 3}});
 ```
@@ -108,7 +108,7 @@ and output are validated against their Zod schemas either way.
 to centralize keys, quotas, or routing in one service:
 
 ```ts
-import {modelGateway} from "@restatedev/agentlib/provider";
+import {modelGateway} from "@restatedev/harness/provider";
 
 const viaGateway = modelGateway((request) => restate.client(gateway).generate(request));
 ```
@@ -206,7 +206,7 @@ Give the agents a fixture model and run the services in a real Restate
 container with forced replay:
 
 ```ts
-import {journaledModel, type ModelResponse} from "@restatedev/agentlib";
+import {journaledModel, type ModelResponse} from "@restatedev/harness";
 
 const fixtureModel = journaledModel(async (request): Promise<ModelResponse> => {
   if (request.tools.length > 0 && request.step === 1)
@@ -230,5 +230,5 @@ const fixtureModel = journaledModel(async (request): Promise<ModelResponse> => {
   approvals block until resolved, and a race loser is cleaned up.
 
 The repository's
-[examples.integration.ts](https://github.com/restatedev/agentlib/blob/main/packages/tests/src/examples.integration.ts)
+[examples.integration.ts](https://github.com/restatedev/harness/blob/main/packages/tests/src/examples.integration.ts)
 tests the lessons this way.

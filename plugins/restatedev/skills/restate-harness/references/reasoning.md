@@ -13,7 +13,7 @@ turned on.
 
 ```ts
 import {createAnthropic} from "@ai-sdk/anthropic";
-import {aiModel} from "@restatedev/agentlib/provider";
+import {aiModel} from "@restatedev/harness/provider";
 
 export const model = aiModel({
   model: createAnthropic()("claude-sonnet-5-5"),
@@ -67,7 +67,7 @@ default for conversations that live long.
 
 Reasoning sent back counts as input tokens on later requests. `aiModel` records how
 many tokens each response's reasoning took (Anthropic reports none separately, so
-the response's output stands in), and agentlib's context estimate counts that, not
+the response's output stands in), and the harness's context estimate counts that, not
 the encrypted characters.
 
 Compaction summaries read the reasoning's readable text and leave out signatures and
@@ -86,6 +86,6 @@ While streaming, `onChunk` receives the reasoning as `reasoning-delta` events.
 
 ## When reasoning is rejected
 
-agentlib doesn't retry or repair rejected reasoning; the run fails with the
+The harness doesn't retry or repair rejected reasoning; the run fails with the
 provider's error, as with any rejected request. To repair a broken run, 
 remove the corrupt or invalid reasoning.
