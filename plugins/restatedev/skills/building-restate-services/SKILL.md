@@ -60,7 +60,7 @@ After detecting the SDK, always load the SDK reference:
 | Register deployments, inspect or manage invocations, read or edit state, query the server | [Restate CLI](#restate-cli) |
 | Testing, deployment, server config, Kafka, advanced topics | Use the bundled **restate-docs** MCP server |
 | Code examples and templates | `restate example --list --json`, `github.com/restatedev/examples`, `github.com/restatedev/ai-examples` |
-| Complete TypeScript agent reference architecture | [restatedev/agent](https://github.com/restatedev/agent) |
+| Complete TypeScript agent reference architecture | [ai-examples/restate-harness/reference-architecture](https://github.com/restatedev/ai-examples/tree/main/restate-harness/reference-architecture) |
 
 ## Restate CLI
 
